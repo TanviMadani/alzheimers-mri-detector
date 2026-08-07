@@ -26,9 +26,9 @@ Users upload an MRI image (and optional patient details), and the app returns:
 | `MildDemented` | Moderate progression |
 | `ModerateDemented` | Advanced stage |
 
-**Dataset:** [Alzheimer's Multiclass MRI Dataset (Kaggle)](https://www.kaggle.com/datasets/aryansinghal10/alzheimers-multiclass-dataset-equal-and-augmented) — class-imbalanced, addressed via data augmentation.
+**Dataset:** Derived from the [Alzheimer's Multiclass MRI Dataset (Kaggle)](https://www.kaggle.com/datasets/aryansinghal10/alzheimers-multiclass-dataset-equal-and-augmented), pre-split into train/val/test — **4,316 images total** — and included in this repo under `data/` (see below).
 
-## 🖼️ Example Predictions
+## 🖼️ Example Images
 
 | Non-Demented | Very Mild Demented |
 |:---:|:---:|
@@ -38,39 +38,36 @@ Users upload an MRI image (and optional patient details), and the app returns:
 |:---:|:---:|
 | ![Mild Demented sample](docs/samples/mild_demented.jpg) | ![Moderate Demented sample](docs/samples/moderate_demented.jpg) |
 
-*Sample MRI scans from each class, included for illustration only (not the full dataset — see below for how to get that).*
+*Actual sample MRI scans from the dataset, one per class.*
 
-## 📥 Getting the Dataset
+## 🗃️ Dataset
 
-This project uses the [Alzheimer's Multiclass MRI Dataset](https://www.kaggle.com/datasets/aryansinghal10/alzheimers-multiclass-dataset-equal-and-augmented) from Kaggle. The full dataset is **not included in this repo** (large file count, and it belongs to its original Kaggle source) — download it separately:
+The full, pre-split dataset is included in this repo under `data/`, organized by split and class:
 
-1. Download it from the link above (requires a free Kaggle account)
-2. Extract into a `data/` folder in the project root:
-   ```
-   data/
-   ├── NonDemented/
-   ├── VeryMildDemented/
-   ├── MildDemented/
-   └── ModerateDemented/
-   ```
-3. `data/` is excluded via `.gitignore` — no need to commit it
+```
+data/
+├── train/                 # 3,008 images
+│   ├── MildDemented/          756
+│   ├── ModerateDemented/      754
+│   ├── NonDemented/           751
+│   └── VeryMildDemented/      751
+├── val/                    # 642 images
+│   ├── MildDemented/          162
+│   ├── ModerateDemented/      162
+│   ├── NonDemented/           161
+│   └── VeryMildDemented/      161
+└── test/                   # 650 images
+    ├── MildDemented/          164
+    ├── ModerateDemented/      164
+    ├── NonDemented/           163
+    └── VeryMildDemented/      163
+```
 
-## 📥 Getting the Dataset
+Total: 4,316 images (~47 MB), well within GitHub's per-file and repo-size limits — no Git LFS required.
 
-The raw dataset is **not included in this repo** (it's a few GB of images, and redistributing a Kaggle dataset directly can violate its license). To reproduce training or explore the data yourself:
-
-1. Download it from [Kaggle](https://www.kaggle.com/datasets/aryansinghal10/alzheimers-multiclass-dataset-equal-and-augmented) (free account required)
-2. Extract it into a `data/` folder in the project root:
-   ```
-   data/
-   ├── NonDemented/
-   ├── VeryMildDemented/
-   ├── MildDemented/
-   └── ModerateDemented/
-   ```
-3. `data/` is already excluded via `.gitignore` — no need to commit it
-
-> Note: the deployed app doesn't need the dataset at all — it only needs `model_clean.h5`, which is already committed. The dataset is only relevant if you want to retrain or explore the data yourself.
+> **Attribution:** Sourced from the [Alzheimer's Multiclass MRI Dataset](https://www.kaggle.com/datasets/aryansinghal10/alzheimers-multiclass-dataset-equal-and-augmented) on Kaggle, split into train/val/test for this project. Included here for reproducibility of this specific project's training/evaluation split.
+>
+> The deployed app itself doesn't need `data/` at runtime — it only needs `model_clean.h5`. The dataset here is for anyone who wants to reproduce training or explore the data.
 
 ## 🏗️ How It Works
 
@@ -114,9 +111,13 @@ alzheimers-mri-detector/
 ├── model_clean.h5           # Trained CNN model (inference-ready, compile=False)
 ├── requirements.txt         # Pinned Python dependencies
 ├── runtime.txt              # Pinned Python version (3.10) for deployment
+├── data/                    # Full train/val/test dataset (4,316 images)
+│   ├── train/
+│   ├── val/
+│   └── test/
 ├── docs/
 │   ├── project-report.md    # Full project report (background, methodology, results)
-│   └── samples/             # A few example MRI images (1 per class) for the README
+│   └── samples/             # 4 example MRI images (1 per class) used in this README
 │       ├── non_demented.jpg
 │       ├── very_mild_demented.jpg
 │       ├── mild_demented.jpg
@@ -128,7 +129,7 @@ alzheimers-mri-detector/
 ## 🚀 Run Locally
 
 ```bash
-git clone https://github.com/<your-username>/alzheimers-mri-detector.git
+git clone https://github.com/TanviMadani/alzheimers-mri-detector.git
 cd alzheimers-mri-detector
 pip install -r requirements.txt
 streamlit run app.py
@@ -145,24 +146,3 @@ App opens at `http://localhost:8501`.
 
 > **Deployment note:** An earlier model export (`.keras` format) hit a version-mismatch error on Streamlit Cloud. It was resolved by re-exporting the model as `model_clean.h5` (loaded with `compile=False`) and pinning exact TensorFlow/Keras/Python versions — see `docs/project-report.md` § Cloud Deployment for details.
 
-## 🔮 Future Improvements
-
-- Incorporate larger, more diverse MRI datasets
-- Add multimodal data sources (clinical + imaging data)
-- Use patient details (name/age/gender) meaningfully — e.g. store predictions per patient, or export a report
-- Pin the Streamlit version for full reproducibility
-
-## 👥 Contributors
-
-- Tanisha Desai (23BCE341)
-- Tanvi Madani (23BCE344)
-
-*B.Tech Semester IV — Cloud Computing (3CS402CC24), Computer Science & Engineering, Institute of Technology, Nirma University*
-
-## ⚠️ Disclaimer
-
-This application is for **educational and research purposes only** and is **not intended for real medical diagnosis**. Predictions should not be used as a substitute for professional medical evaluation.
-
-## 📄 License
-
-Academic/educational use only.
